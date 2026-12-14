@@ -7,27 +7,95 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #121212;
+            background: radial-gradient(circle at top left, #2b090c, #0a1f16 55%, #040d09 100%);
             color: #ffffff;
-            display: flex;
+
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
             padding: 20px;
+            overflow-x: hidden;
+        }
+        /* Subtle ambient red/green/gold holiday glows */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.22), rgba(212, 175, 55, 0.08) 50%, transparent 70%);
+            top: 8%;
+            left: 15%;
+            pointer-events: none;
+            z-index: -2;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(22, 163, 74, 0.2), rgba(212, 175, 55, 0.08) 50%, transparent 70%);
+            bottom: 8%;
+            right: 15%;
+            pointer-events: none;
+            z-index: -2;
+        }
+        /* Subtle falling snow layer */
+        .snow-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background-image:
+                radial-gradient(2px 2px at 15% 20%, rgba(255, 255, 255, 0.28) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 35% 70%, rgba(255, 255, 255, 0.22) 50%, transparent 100%),
+                radial-gradient(2px 2px at 55% 30%, rgba(255, 245, 215, 0.25) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 75% 80%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 88% 15%, rgba(255, 255, 255, 0.22) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 25% 50%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
+                radial-gradient(2px 2px at 68% 45%, rgba(255, 245, 215, 0.2) 50%, transparent 100%);
+            background-size: 320px 320px;
+            animation: snowDrift 18s linear infinite;
+        }
+        @keyframes snowDrift {
+            0% { background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 200px 40px, 90px 180px, 160px 220px; }
+            100% { background-position: 60px 320px, 100px 380px, 190px 590px, 130px 420px, 260px 360px, 150px 500px, 220px 540px; }
+        }
+        /* Subtle pine tree silhouettes along the bottom edge */
+        .tree-horizon {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 110px;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.22;
+            background-repeat: repeat-x;
+            background-position: bottom left;
+            background-size: 480px 110px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 480 110'%3E%3Cpolygon points='45,25 22,72 34,72 15,110 75,110 56,72 68,72' fill='%230d2e1e'/%3E%3Cpolygon points='115,40 96,78 106,78 90,110 140,110 124,78 134,78' fill='%23082115'/%3E%3Cpolygon points='220,18 192,70 206,70 182,110 258,110 234,70 248,70' fill='%230f3523'/%3E%3Cpolygon points='310,45 292,80 301,80 286,110 334,110 319,80 328,80' fill='%23082115'/%3E%3Cpolygon points='405,28 380,74 393,74 372,110 438,110 417,74 430,74' fill='%230d2e1e'/%3E%3C/svg%3E");
         }
         .card {
-            background-color: #181818;
-            border: 1px solid #282828;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(234, 198, 108, 0.28);
             border-radius: 12px;
             max-width: 600px;
             width: 100%;
             padding: 32px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(250, 224, 148, 0.25);
         }
-        h1 { margin-top: 0; color: #1db954; }
-        p { color: #b3b3b3; line-height: 1.5; }
-        a { color: #1db954; text-decoration: none; }
+        h1 { 
+            margin-top: 0; 
+            color: #ffffff; 
+            text-shadow: 0 0 18px rgba(245, 208, 118, 0.35);
+        }
+        p { color: #dcebe3; line-height: 1.5; }
+        a { color: #f3cf7a; text-decoration: none; font-weight: 600; }
         a:hover { text-decoration: underline; }
         .tabs {
             display: flex;
@@ -36,45 +104,64 @@
             margin-bottom: 12px;
         }
         .tab-btn {
-            background: #282828;
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             color: #fff;
-            border: none;
+            border: 1px solid rgba(234, 198, 108, 0.24);
             padding: 8px 16px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
+            transition: background 0.2s, border-color 0.2s;
         }
-        .tab-btn.active { background: #1db954; color: #000; }
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(234, 198, 108, 0.45);
+        }
+        .tab-btn.active { 
+            background: rgba(22, 163, 74, 0.8); 
+            border-color: rgba(243, 207, 122, 0.65);
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(22, 163, 74, 0.35), 0 0 8px rgba(243, 207, 122, 0.2);
+        }
         .code-box {
-            background: #000;
-            border: 1px solid #333;
+            background: rgba(4, 15, 10, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(234, 198, 108, 0.22);
             border-radius: 8px;
             padding: 16px;
             font-family: monospace;
             font-size: 13px;
-            color: #e0e0e0;
+            color: #ecfdf5;
             word-break: break-all;
             margin-bottom: 16px;
         }
         .copy-btn {
-            background: #1db954;
-            color: #000;
-            border: none;
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(185, 28, 28, 0.92));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #ffffff;
+            border: 1px solid rgba(243, 207, 122, 0.45);
             padding: 12px 24px;
             border-radius: 50px;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             width: 100%;
-            transition: transform 0.1s;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.3), inset 0 1px 0 rgba(250, 224, 148, 0.3);
+            transition: transform 0.1s, background 0.2s;
         }
-        .copy-btn:hover { background: #1ed760; }
+        .copy-btn:hover { background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(220, 38, 38, 0.96)); }
         .copy-btn:active { transform: scale(0.98); }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>🛡️ Anti-Wham</h1>
+    <div class="snow-layer"></div>
+    <div class="tree-horizon"></div>
+
+        <h1> Anti-Wham</h1>
         <p>
             Survive <a href="https://whamageddon.com" target="_blank" rel="noopener noreferrer">Whamageddon</a>. 
             This Spicetify extension scans your active player and upcoming queue to skip 
@@ -88,12 +175,12 @@
 
         <div class="code-box" id="commandDisplay"></div>
         <button class="copy-btn" id="copyBtn" onclick="copyCommand()">Copy Install Command</button>
-    </div>
+
 
     <script>
         const USER = "dogmanart";
-        const REPO = "Anti-Wham";
-        const RAW_URL = `https://githubusercontent.com{USER}/${REPO}/main/anti-wham.js`;
+        const REPO = "anti-wham";
+        const RAW_URL = `https://${USER}.githubusercontent.com/${REPO}/main/anti-wham.js`;
 
         const commands = {
             win: `iwr -useb "${RAW_URL}" -OutFile "$(spicetify path userdata)\\Extensions\\anti-wham.js"; spicetify config extensions anti-wham.js; spicetify apply`,
