@@ -1,5 +1,5 @@
 # Anti-Wham
-Spicetify Extension to block the song Last Christmas by WHAM! from playing based on the game Whammageddon.
+Spicetify Extension to block the song Last Christmas by WHAM! from playing based on the game <a href="https://whamageddon.com" target="_blank" >Whammageddon</a>.
 
 ---
 
