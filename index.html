@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -176,6 +177,9 @@
         <div class="code-box" id="commandDisplay"></div>
         <button class="copy-btn" id="copyBtn" onclick="copyCommand()">Copy Install Command</button>
 
+        <button class="copy-btn" id="uninstallBtn" onclick="copyUninstallCommand()" style="background: linear-gradient(135deg, rgba(22, 101, 52, 0.9), rgba(20, 83, 45, 0.95)); margin-top: 12px;">
+            Copy Uninstall Command
+        </button>
 
     <script>
         const USER = "dogmanart";
@@ -185,6 +189,11 @@
         const commands = {
             win: `iwr -useb "${RAW_URL}" -OutFile "$(spicetify path userdata)\\Extensions\\anti-wham.js"; spicetify config extensions anti-wham.js; spicetify apply`,
             mac: `curl -fsSL "${RAW_URL}" -o "$(spicetify path userdata)/Extensions/anti-wham.js" && spicetify config extensions anti-wham.js && spicetify apply`
+        };
+
+        const uninstallCommands = {
+            win: `spicetify config extensions anti-wham.js-; Remove-Item "$(spicetify path userdata)\\Extensions\\anti-wham.js" -ErrorAction SilentlyContinue; spicetify apply`,
+            mac: `spicetify config extensions anti-wham.js- && rm -f "$(spicetify path userdata)/Extensions/anti-wham.js" && spicetify apply`
         };
 
         let currentOS = 'win';
@@ -202,6 +211,13 @@
             const btn = document.getElementById('copyBtn');
             btn.textContent = "Copied! Paste into your terminal";
             setTimeout(() => btn.textContent = "Copy Install Command", 2500);
+        }
+
+        function copyUninstallCommand() {
+            navigator.clipboard.writeText(uninstallCommands[currentOS]);
+            const btn = document.getElementById('uninstallBtn');
+            btn.textContent = "Copied! Paste into your terminal";
+            setTimeout(() => btn.textContent = "Copy Uninstall Command", 2500);
         }
 
         setOS('win');
