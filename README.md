@@ -14,4 +14,4 @@ Spicetify Extension to block the song Last Christmas by WHAM! from playing based
 
 ## Installation
 
-Go to <a href="dogmanart.github.io/anti-wham">Anti-Wham</a>
+Go to <a href="https://dogmanart.github.io/anti-wham">Anti-Wham</a>
