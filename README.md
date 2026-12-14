@@ -2,6 +2,8 @@
 Spicetify Extension to block the song Last Christmas by WHAM! from playing based on the game <a href="https://whamageddon.com" target="_blank" >Whammageddon</a>.
 
 ---
+<img width="401" height="505" alt="Screenshot 2026-12-14 163202" src="https://github.com/user-attachments/assets/6e1b2a1a-83a7-4a9c-af50-d90a858c21cf" />
+
 
 ## Features
 * **Zero-Second Queue Protection:** Scans your upcoming queue (`Spicetify.Queue`) and skips right before the previous track ends so you don't hear a single note.
