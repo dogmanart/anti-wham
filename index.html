@@ -156,6 +156,58 @@
         }
         .copy-btn:hover { background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(220, 38, 38, 0.96)); }
         .copy-btn:active { transform: scale(0.98); }
+
+          /* The outer container */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+    margin-top:15px;
+    
+  }
+
+  /* Hide the default HTML checkbox */
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  /* The background track */
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 34px;
+    border: 2px solid #c48806;
+    box-shadow: 0 6px 12px rgba(173, 134, 4, 0.6);
+  }
+
+  /* The white sliding circle */
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+  }
+
+  /* Change background color when checked */
+  input:checked + .slider {
+    background-color: #a31616;
+  }
+
+  /* Move the circle to the right when checked */
+  input:checked + .slider:before {
+    transform: translateX(26px);
+  }
     </style>
 </head>
 <body>
@@ -181,46 +233,129 @@
             Copy Uninstall Command
         </button>
 
-    <script>
-        const USER = "dogmanart";
-        const REPO = "anti-wham";
-        const RAW_URL = `https://${USER}.githubusercontent.com/${REPO}/main/anti-wham.js`;
+         <label class="switch">
+    <input type="checkbox" role="switch" id="myToggle">
+    <span class="slider"></span>
+  </label>
+  <p id="statusText">Official rules: covers don't count</p>
 
-        const commands = {
-            win: `iwr -useb "${RAW_URL}" -OutFile "$(spicetify path userdata)\\Extensions\\anti-wham.js"; spicetify config extensions anti-wham.js; spicetify apply`,
-            mac: `curl -fsSL "${RAW_URL}" -o "$(spicetify path userdata)/Extensions/anti-wham.js" && spicetify config extensions anti-wham.js && spicetify apply`
+   
+<script>
+    const USER = "dogmanart";
+    const REPO = "anti-wham";
+
+    // Current configuration
+    let FILE = "anti-wham.js";
+    let currentOS = "win";
+
+    // Generate GitHub raw download URL
+    function getRawURL() {
+        return `https://raw.githubusercontent.com/${USER}/${REPO}/main/${FILE}`;
+    }
+
+    // Generate install commands
+    function getCommands() {
+        const RAW_URL = getRawURL();
+
+        return {
+            win: `iwr -useb "${RAW_URL}" -OutFile "$(spicetify path userdata)\\Extensions\\${FILE}"; spicetify config extensions ${FILE}; spicetify apply`,
+
+            mac: `curl -fsSL "${RAW_URL}" -o "$(spicetify path userdata)/Extensions/${FILE}" && spicetify config extensions ${FILE} && spicetify apply`
         };
+    }
 
-        const uninstallCommands = {
-            win: `spicetify config extensions anti-wham.js-; Remove-Item "$(spicetify path userdata)\\Extensions\\anti-wham.js" -ErrorAction SilentlyContinue; spicetify apply`,
-            mac: `spicetify config extensions anti-wham.js- && rm -f "$(spicetify path userdata)/Extensions/anti-wham.js" && spicetify apply`
+    // Generate uninstall commands
+    function getUninstallCommands() {
+        return {
+            win: `spicetify config extensions ${FILE}-; Remove-Item "$(spicetify path userdata)\\Extensions\\${FILE}" -ErrorAction SilentlyContinue; spicetify apply`,
+
+            mac: `spicetify config extensions ${FILE}- && rm -f "$(spicetify path userdata)/Extensions/${FILE}" && spicetify apply`
         };
+    }
 
-        let currentOS = 'win';
+    // Switch operating system
+    function setOS(os) {
+        currentOS = os;
 
-        function setOS(os) {
-            currentOS = os;
-            document.getElementById('commandDisplay').textContent = commands[os];
-            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
-                btn.classList.toggle('active', (os === 'win' && i === 0) || (os === 'mac' && i === 1));
-            });
-        }
+        document.getElementById("commandDisplay").textContent =
+            getCommands()[currentOS];
 
-        function copyCommand() {
-            navigator.clipboard.writeText(commands[currentOS]);
-            const btn = document.getElementById('copyBtn');
+        document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+            btn.classList.toggle(
+                "active",
+                (os === "win" && i === 0) ||
+                (os === "mac" && i === 1)
+            );
+        });
+    }
+
+    // Copy install command
+    async function copyCommand() {
+        const btn = document.getElementById("copyBtn");
+
+        try {
+            await navigator.clipboard.writeText(
+                getCommands()[currentOS]
+            );
+
             btn.textContent = "Copied! Paste into your terminal";
-            setTimeout(() => btn.textContent = "Copy Install Command", 2500);
-        }
 
-        function copyUninstallCommand() {
-            navigator.clipboard.writeText(uninstallCommands[currentOS]);
-            const btn = document.getElementById('uninstallBtn');
+            setTimeout(() => {
+                btn.textContent = "Copy Install Command";
+            }, 2500);
+
+        } catch (error) {
+            console.error("Clipboard error:", error);
+            btn.textContent = "Copy failed - use HTTPS";
+        }
+    }
+
+    // Copy uninstall command
+    async function copyUninstallCommand() {
+        const btn = document.getElementById("uninstallBtn");
+
+        try {
+            await navigator.clipboard.writeText(
+                getUninstallCommands()[currentOS]
+            );
+
             btn.textContent = "Copied! Paste into your terminal";
-            setTimeout(() => btn.textContent = "Copy Uninstall Command", 2500);
+
+            setTimeout(() => {
+                btn.textContent = "Copy Uninstall Command";
+            }, 2500);
+
+        } catch (error) {
+            console.error("Clipboard error:", error);
+            btn.textContent = "Copy failed - use HTTPS";
+        }
+    }
+
+    // Strict / Official rules toggle
+    const toggle = document.getElementById("myToggle");
+    const paragraph = document.getElementById("statusText");
+
+    toggle.addEventListener("change", function () {
+
+        if (this.checked) {
+            FILE = "anti-wham-strict.js";
+
+            paragraph.textContent = "Strict rules: covers count";
+
+        } else {
+            FILE = "anti-wham.js";
+
+            paragraph.textContent = "Official rules: covers don't count";
         }
 
-        setOS('win');
-    </script>
+        // Refresh displayed command
+        setOS(currentOS);
+    });
+
+    // Initialize default OS and command
+    setOS("win");
+
+</script>
+
 </body>
 </html>
