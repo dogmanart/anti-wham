@@ -260,16 +260,77 @@
         return `https://raw.githubusercontent.com/${USER}/${REPO}/main/${FILE}`;
     }
 
-    // Generate install commands
-    function getCommands() {
-        const RAW_URL = getRawURL();
+    
+// Generate install commands
+function getCommands() {
+    const RAW_URL = getRawURL();
 
-        return {
-            win: `iwr -useb "${RAW_URL}" -OutFile "$(spicetify path userdata)\\Extensions\\${FILE}"; spicetify config extensions ${FILE}; spicetify apply`,
+    return {
+        win: `
+# Check whether Spicetify is installed
+if (-not (Get-Command spicetify -ErrorAction SilentlyContinue)) {
+    Write-Host "Spicetify not found. Installing..." -ForegroundColor Yellow
 
-            mac: `curl -fsSL "${RAW_URL}" -o "$(spicetify path userdata)/Extensions/${FILE}" && spicetify config extensions ${FILE} && spicetify apply`
-        };
+    Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | Invoke-Expression
+
+    # Refresh PATH for the current session
+    $env:PATH = [Environment]::GetEnvironmentVariable("PATH", "User") + ";" + [Environment]::GetEnvironmentVariable("PATH", "Machine")
+
+    if (-not (Get-Command spicetify -ErrorAction SilentlyContinue)) {
+        Write-Error "Spicetify installation failed or is not available in PATH. Please restart PowerShell and try again."
+        exit 1
     }
+}
+
+Write-Host "Spicetify detected!" -ForegroundColor Green
+
+# Install Anti-Wham
+$EXTENSION_DIR = "$(spicetify path userdata)\\Extensions"
+
+New-Item -ItemType Directory -Force -Path $EXTENSION_DIR | Out-Null
+
+Invoke-WebRequest -UseBasicParsing "${RAW_URL}" -OutFile "$EXTENSION_DIR\\${FILE}"
+
+spicetify config extensions ${FILE}
+spicetify apply
+
+Write-Host "Anti-Wham installed successfully!" -ForegroundColor Green
+`.trim(),
+
+        mac: `
+# Check whether Spicetify is installed
+if ! command -v spicetify >/dev/null 2>&1; then
+    echo "Spicetify not found. Installing..."
+
+    curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+
+    # Reload PATH
+    export PATH="$HOME/.spicetify:$HOME/.local/bin:$PATH"
+
+    if ! command -v spicetify >/dev/null 2>&1; then
+        echo "Spicetify installation failed or is not available in PATH."
+        echo "Please restart your terminal and try again."
+        exit 1
+    fi
+fi
+
+echo "Spicetify detected!"
+
+# Install Anti-Wham
+EXTENSION_DIR="$(spicetify path userdata)/Extensions"
+
+mkdir -p "$EXTENSION_DIR"
+
+curl -fsSL "${RAW_URL}" -o "$EXTENSION_DIR/${FILE}"
+
+spicetify config extensions ${FILE}
+spicetify apply
+
+echo "Anti-Wham installed successfully!"
+`.trim()
+    };
+}
+
 
     // Generate uninstall commands
     function getUninstallCommands() {
